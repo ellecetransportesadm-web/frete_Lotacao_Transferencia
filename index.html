@@ -1,0 +1,1043 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Consulta de Frete — Lotação & Transferência</title>
+  <style>
+    :root {
+      /* Paleta clara inspirada na identidade Bauducco */
+      --bg: #fdfaf5;
+      --bg-grad: radial-gradient(circle at 10% 0%, rgba(213, 30, 38, 0.06), transparent 42%),
+                 radial-gradient(circle at 90% 6%, rgba(242, 183, 5, 0.12), transparent 40%),
+                 #fdfaf5;
+      --surface: #ffffff;
+      --surface-elevated: #f8f5ef;
+      --surface-hover: #fff4e5;
+      --input-bg: #fffdf9;
+      --border: #e6dfd3;
+      --border-strong: #d51e26;
+      --text: #1e242b;
+      --text-secondary: #475569;
+      --muted: #64748b;
+      --accent: #d51e26;
+      --accent-hover: #b8151d;
+      --accent-soft: rgba(213, 30, 38, 0.09);
+      --gold-soft: rgba(242, 183, 5, 0.18);
+      --navy: #1d3557;
+      --navy-soft: rgba(29, 53, 87, 0.08);
+      --green: #15803d;
+      --green-soft: rgba(21, 128, 61, 0.11);
+      --yellow: #b45309;
+      --yellow-soft: rgba(180, 83, 9, 0.12);
+      --red: #b91c1c;
+      --red-soft: rgba(185, 28, 28, 0.11);
+      --shadow: 0 8px 24px rgba(30, 36, 43, 0.05);
+      --shadow-dropdown: 0 14px 32px rgba(30, 36, 43, 0.14);
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 7px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background: var(--bg-grad);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 28px 20px 44px;
+      line-height: 1.45;
+    }
+
+    .container {
+      max-width: 1320px;
+      margin: 0 auto;
+    }
+
+    /* Topbar */
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 22px;
+      padding-bottom: 16px;
+      border-bottom: 2px solid var(--gold-soft);
+    }
+
+    .brand-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .brand-eyebrow {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .brand-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--navy);
+    }
+
+    .topbar-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .badge-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      background: var(--surface);
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #16a34a;
+      box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.16);
+    }
+
+    .status-dot.loading {
+      background: #d97706;
+      box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.16);
+    }
+
+    .status-dot.error {
+      background: #dc2626;
+      box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.16);
+    }
+
+    /* KPI Summary Strip */
+    .kpis-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--accent);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .kpi-card:nth-child(2) { border-top-color: var(--navy); }
+    .kpi-card:nth-child(3) { border-top-color: #d97706; }
+    .kpi-card:nth-child(4) { border-top-color: #15803d; }
+
+    .kpi-label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .kpi-value {
+      font-size: 1.25rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+    }
+
+    .kpi-sub {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    /* Filter Panel */
+    .filtros-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .filtros-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      align-items: end;
+    }
+
+    .campo {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .campo label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .campo input,
+    .campo select {
+      width: 100%;
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 34px 10px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .campo select {
+      padding-right: 12px;
+      cursor: pointer;
+    }
+
+    .campo input:focus,
+    .campo select:focus {
+      border-color: var(--border-strong);
+      box-shadow: 0 0 0 3px rgba(213, 30, 38, 0.12);
+    }
+
+    .campo input::placeholder {
+      color: #94a3b8;
+    }
+
+    .btn-clear-input {
+      position: absolute;
+      right: 8px;
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      width: 22px;
+      height: 22px;
+      border-radius: 5px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.9rem;
+    }
+
+    .btn-clear-input.visivel { display: inline-flex; }
+    .btn-clear-input:hover {
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    /* Autocomplete Dropdown */
+    .sugestoes-lista {
+      position: absolute;
+      top: calc(100% + 5px);
+      left: 0;
+      right: 0;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      max-height: 260px;
+      overflow-y: auto;
+      z-index: 60;
+      box-shadow: var(--shadow-dropdown);
+      display: none;
+    }
+
+    .sugestoes-lista.ativo { display: block; }
+
+    .sugestao-header {
+      position: sticky;
+      top: 0;
+      padding: 7px 12px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--navy);
+      background: #fff4d6;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .sugestao-item {
+      padding: 9px 12px;
+      font-size: 0.86rem;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 1px solid rgba(230, 223, 211, 0.65);
+      transition: background 0.12s ease;
+    }
+
+    .sugestao-item:last-child { border-bottom: none; }
+    .sugestao-item:hover { background: var(--surface-hover); }
+
+    .sugestao-local {
+      color: var(--text);
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sugestao-tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--navy);
+      background: var(--gold-soft);
+      padding: 2px 7px;
+      border-radius: 5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      white-space: nowrap;
+    }
+
+    .sugestao-tag.manual {
+      color: var(--text-secondary);
+      background: var(--surface-elevated);
+      font-family: inherit;
+      font-weight: 600;
+    }
+
+    .sugestao-vazia {
+      padding: 11px 12px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      background: var(--surface-elevated);
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* Action Bar */
+    .filtros-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .resultados-info {
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .resultados-info strong {
+      color: var(--text);
+    }
+
+    .acoes-filtro {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 15px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      color: var(--text);
+      cursor: pointer;
+      font-size: 0.86rem;
+      font-weight: 600;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover {
+      background: var(--surface-hover);
+      border-color: #d4cbb9;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: transparent;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: transparent;
+    }
+
+    /* Table */
+    .tabela-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    .tabela-scroll {
+      overflow-x: auto;
+      max-height: 68vh;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    thead th {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: #f6f1e7;
+      color: var(--navy);
+      font-size: 0.73rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 13px 15px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    tbody td {
+      padding: 13px 15px;
+      border-bottom: 1px solid rgba(230, 223, 211, 0.65);
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      vertical-align: middle;
+    }
+
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover td { background: var(--surface-hover); }
+
+    .rota-local {
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .rota-badge-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .rota-codigo {
+      display: inline-block;
+      padding: 4px 9px;
+      border-radius: 6px;
+      background: var(--navy-soft);
+      border: 1px solid rgba(29, 53, 87, 0.22);
+      color: var(--navy);
+      font-weight: 700;
+      font-size: 0.82rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+    }
+
+    .btn-copiar {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      border-radius: 5px;
+      padding: 3px 8px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+
+    .btn-copiar:hover {
+      color: var(--accent);
+      border-color: var(--border-strong);
+      background: var(--accent-soft);
+    }
+
+    .btn-copiar.copiado {
+      color: var(--green);
+      border-color: rgba(21, 128, 61, 0.35);
+      background: var(--green-soft);
+    }
+
+    .rota-vazia {
+      color: var(--muted);
+      font-size: 0.8rem;
+      font-style: italic;
+    }
+
+    .tag-carga {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .num-col {
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .valor {
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .margem-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .margem-alta {
+      background: var(--green-soft);
+      color: var(--green);
+      border: 1px solid rgba(21, 128, 61, 0.24);
+    }
+
+    .margem-media {
+      background: var(--yellow-soft);
+      color: var(--yellow);
+      border: 1px solid rgba(180, 83, 9, 0.24);
+    }
+
+    .margem-baixa {
+      background: var(--red-soft);
+      color: var(--red);
+      border: 1px solid rgba(185, 28, 28, 0.24);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 44px 20px;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    @media (max-width: 1024px) {
+      .kpis-grid,
+      .filtros-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      body { padding: 16px 12px 32px; }
+      .brand-title { font-size: 1.25rem; }
+      .kpis-grid,
+      .filtros-grid {
+        grid-template-columns: 1fr;
+      }
+      .filtros-footer {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .acoes-filtro .btn {
+        flex: 1;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="topbar">
+      <div class="brand-group">
+        <span class="brand-eyebrow">Operação Bauducco • Fretes Fechados</span>
+        <h1 class="brand-title">Consulta de Frete — Lotação & Transferência</h1>
+      </div>
+      <div class="topbar-meta">
+        <span id="statusCarga" class="badge-status">
+          <span id="statusDot" class="status-dot loading"></span>
+          <span id="statusTexto">Carregando tabela...</span>
+        </span>
+      </div>
+    </header>
+
+    <section class="kpis-grid" aria-label="Resumo da consulta">
+      <div class="kpi-card">
+        <div class="kpi-label">Rotas Exibidas</div>
+        <div id="kpiTotalRotas" class="kpi-value">0</div>
+        <div id="kpiSubRotas" class="kpi-sub">Aguardando base</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Receita Média</div>
+        <div id="kpiReceitaMedia" class="kpi-value">R$ 0,00</div>
+        <div class="kpi-sub">Frete venda por rota filtrada</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Custo Médio</div>
+        <div id="kpiCustoMedia" class="kpi-value">R$ 0,00</div>
+        <div class="kpi-sub">Compra atual por rota filtrada</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Margem Média</div>
+        <div id="kpiMargemMedia" class="kpi-value">0,0%</div>
+        <div id="kpiMargemValorMedia" class="kpi-sub">R$ 0,00 por rota</div>
+      </div>
+    </section>
+
+    <section class="filtros-card" aria-label="Filtros de consulta">
+      <div class="filtros-grid">
+        <div class="campo">
+          <label for="inputOrigem">Origem (região, código ou rota)</label>
+          <div class="input-wrap">
+            <input type="text" id="inputOrigem" placeholder="Ex: 1041, PIMENTAS, G1110..." autocomplete="off" />
+            <button type="button" id="clearOrigem" class="btn-clear-input" title="Limpar origem" aria-label="Limpar origem">×</button>
+          </div>
+          <div id="listaOrigem" class="sugestoes-lista"></div>
+        </div>
+
+        <div class="campo">
+          <label for="inputDestino">Destino (região, código ou rota)</label>
+          <div class="input-wrap">
+            <input type="text" id="inputDestino" placeholder="Ex: SANTOS, CAMPINAS, G1311..." autocomplete="off" />
+            <button type="button" id="clearDestino" class="btn-clear-input" title="Limpar destino" aria-label="Limpar destino">×</button>
+          </div>
+          <div id="listaDestino" class="sugestoes-lista"></div>
+        </div>
+
+        <div class="campo">
+          <label for="selectPerfil">Perfil Venda</label>
+          <select id="selectPerfil">
+            <option value="">Todos os perfis</option>
+          </select>
+        </div>
+
+        <div class="campo">
+          <label for="selectCarga">Tipo de Carga</label>
+          <select id="selectCarga">
+            <option value="">Todos os tipos</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="filtros-footer">
+        <div id="resumoFiltro" class="resultados-info">Carregando rotas...</div>
+        <div class="acoes-filtro">
+          <button type="button" class="btn btn-primary" onclick="aplicarFiltros()">Consultar</button>
+          <button type="button" class="btn" onclick="limparFiltros()">Limpar filtros</button>
+          <button type="button" class="btn" onclick="carregarRotas()" title="Atualizar dados da planilha">Atualizar</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="tabela-card" aria-label="Tabela de rotas e margens">
+      <div class="tabela-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Origem</th>
+              <th>Destino</th>
+              <th>Rota Sugerida</th>
+              <th>Perfil Venda</th>
+              <th>Tipo de Carga</th>
+              <th class="num-col">Receita Venda</th>
+              <th class="num-col">Custo Compra</th>
+              <th class="num-col">Margem (R$ / %)</th>
+            </tr>
+          </thead>
+          <tbody id="corpoTabela">
+            <tr><td colspan="8" class="empty-state">Aguardando dados da planilha...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbzmbeyMIhDRCQgh7nIisG2CvZz3cKi9pVk53x7mqT3sCU-3JkU2BpHTksUDBL_lkCA1/exec';
+
+    let todasRotas = [];
+    let autocompleteInicializado = false;
+
+    const normalizar = (txt) =>
+      String(txt || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .trim();
+
+    const formatarBRL = (val) =>
+      Number(val || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+
+    function atualizarStatus(tipo, texto) {
+      const dot = document.getElementById('statusDot');
+      const txt = document.getElementById('statusTexto');
+      dot.className = `status-dot ${tipo}`;
+      txt.textContent = texto;
+    }
+
+    function atualizarBotaoLimpar(inputId, btnId) {
+      const input = document.getElementById(inputId);
+      const btn = document.getElementById(btnId);
+      if (!input || !btn) return;
+      btn.classList.toggle('visivel', Boolean(input.value.trim()));
+    }
+
+    async function carregarRotas() {
+      const tbody = document.getElementById('corpoTabela');
+      atualizarStatus('loading', 'Sincronizando planilha...');
+
+      try {
+        const resp = await fetch(WEB_APP_URL, {
+          method: 'GET',
+          redirect: 'follow'
+        });
+
+        const rawText = await resp.text();
+        let json;
+        try {
+          json = JSON.parse(rawText);
+        } catch (e) {
+          throw new Error('Resposta não é JSON válido. Verifique se o Web App está público ("Qualquer pessoa").');
+        }
+
+        if (!resp.ok || !json.ok) {
+          throw new Error(json.erro || `Falha HTTP ${resp.status}`);
+        }
+
+        todasRotas = Array.isArray(json.rotas) ? json.rotas : [];
+        atualizarStatus('ok', `${todasRotas.length} rotas ativas • Atualizado em ${json.atualizadoEm || '--'}`);
+
+        popularSelects();
+        configurarAutocomplete('inputOrigem', 'listaOrigem', 'origem', 'clearOrigem');
+        configurarAutocomplete('inputDestino', 'listaDestino', 'destino', 'clearDestino');
+        registrarFechamentoDropdown();
+        aplicarFiltros();
+      } catch (err) {
+        console.error('Erro ao carregar rotas:', err);
+        atualizarStatus('error', 'Falha ao carregar dados');
+        tbody.innerHTML = `<tr><td colspan="8" class="empty-state">Erro: ${err.message}</td></tr>`;
+      }
+    }
+
+    function popularSelects() {
+      const selPerfil = document.getElementById('selectPerfil');
+      const selCarga = document.getElementById('selectCarga');
+      const perfilAtual = selPerfil.value;
+      const cargaAtual = selCarga.value;
+
+      selPerfil.innerHTML = '<option value="">Todos os perfis</option>';
+      const perfis = [...new Set(todasRotas.map(r => r.perfilVenda).filter(Boolean))].sort();
+      perfis.forEach(p => {
+        const opt = document.createElement('option');
+        opt.value = p;
+        opt.textContent = p;
+        selPerfil.appendChild(opt);
+      });
+      if (perfis.includes(perfilAtual)) selPerfil.value = perfilAtual;
+
+      selCarga.innerHTML = '<option value="">Todos os tipos</option>';
+      const cargas = [...new Set(todasRotas.map(r => r.tipoCarga).filter(Boolean))].sort();
+      cargas.forEach(c => {
+        const opt = document.createElement('option');
+        opt.value = c;
+        opt.textContent = c;
+        selCarga.appendChild(opt);
+      });
+      if (cargas.includes(cargaAtual)) selCarga.value = cargaAtual;
+    }
+
+    function registrarFechamentoDropdown() {
+      if (autocompleteInicializado) return;
+      autocompleteInicializado = true;
+
+      document.addEventListener('click', (e) => {
+        ['inputOrigem', 'inputDestino'].forEach((idInput) => {
+          const listaId = idInput === 'inputOrigem' ? 'listaOrigem' : 'listaDestino';
+          const input = document.getElementById(idInput);
+          const lista = document.getElementById(listaId);
+          if (input && lista && !input.contains(e.target) && !lista.contains(e.target)) {
+            lista.classList.remove('ativo');
+          }
+        });
+      });
+
+      document.getElementById('clearOrigem').addEventListener('click', () => {
+        document.getElementById('inputOrigem').value = '';
+        atualizarBotaoLimpar('inputOrigem', 'clearOrigem');
+        aplicarFiltros();
+      });
+
+      document.getElementById('clearDestino').addEventListener('click', () => {
+        document.getElementById('inputDestino').value = '';
+        atualizarBotaoLimpar('inputDestino', 'clearDestino');
+        aplicarFiltros();
+      });
+    }
+
+    function obterCodigosRotaParaLocal(campo, valorLocal) {
+      const codigos = [
+        ...new Set(
+          todasRotas
+            .filter(r => r[campo] === valorLocal && r.rotaCompra)
+            .map(r => r.rotaCompra)
+        )
+      ];
+      return codigos.join(', ');
+    }
+
+    function configurarAutocomplete(inputId, listaId, campo, clearBtnId) {
+      const input = document.getElementById(inputId);
+      const lista = document.getElementById(listaId);
+
+      const abrirSugestoes = () => {
+        const termo = normalizar(input.value);
+        const outraOrigem = normalizar(document.getElementById('inputOrigem').value);
+
+        let baseRotas = todasRotas;
+        if (campo === 'destino' && outraOrigem) {
+          const filtradas = todasRotas.filter(
+            r => normalizar(r.origem).includes(outraOrigem) || normalizar(r.rotaCompra).includes(outraOrigem)
+          );
+          if (filtradas.length > 0) baseRotas = filtradas;
+        }
+
+        const unicosBase = [...new Set(baseRotas.map(r => r[campo]).filter(Boolean))].sort();
+        const todosUnicos = [...new Set(todasRotas.map(r => r[campo]).filter(Boolean))].sort();
+
+        const bateComTermo = (item, rotaLista) => {
+          if (!termo) return true;
+          if (normalizar(item).includes(termo)) return true;
+          return rotaLista.some(r => r[campo] === item && normalizar(r.rotaCompra).includes(termo));
+        };
+
+        let sugeridos = unicosBase.filter(item => bateComTermo(item, baseRotas));
+        let veioDaBaseGeral = false;
+
+        if (sugeridos.length === 0 && termo) {
+          sugeridos = todosUnicos.filter(item => bateComTermo(item, todasRotas));
+          veioDaBaseGeral = true;
+        }
+
+        lista.innerHTML = '';
+
+        if (sugeridos.length > 0) {
+          const header = document.createElement('div');
+          header.className = 'sugestao-header';
+          header.textContent = termo
+            ? (veioDaBaseGeral ? 'Sugestões na base geral' : 'Rotas sugeridas para a região')
+            : 'Selecione manualmente ou digite para filtrar';
+          lista.appendChild(header);
+
+          sugeridos.slice(0, 25).forEach(valor => {
+            const codRota = obterCodigosRotaParaLocal(campo, valor);
+            const div = document.createElement('div');
+            div.className = 'sugestao-item';
+            div.innerHTML = `
+              <span class="sugestao-local">${valor}</span>
+              <span class="sugestao-tag">${codRota ? `Rota: ${codRota}` : 'Selecionar'}</span>
+            `;
+            div.onclick = () => {
+              input.value = valor;
+              atualizarBotaoLimpar(inputId, clearBtnId);
+              lista.classList.remove('ativo');
+              aplicarFiltros();
+            };
+            lista.appendChild(div);
+          });
+        } else {
+          const aviso = document.createElement('div');
+          aviso.className = 'sugestao-vazia';
+          aviso.textContent = `Nenhuma rota exata para "${input.value}". Selecione manualmente abaixo:`;
+          lista.appendChild(aviso);
+
+          todosUnicos.slice(0, 30).forEach(valor => {
+            const codRota = obterCodigosRotaParaLocal(campo, valor);
+            const div = document.createElement('div');
+            div.className = 'sugestao-item';
+            div.innerHTML = `
+              <span class="sugestao-local">${valor}</span>
+              <span class="sugestao-tag manual">${codRota ? `Rota: ${codRota}` : 'Manual'}</span>
+            `;
+            div.onclick = () => {
+              input.value = valor;
+              atualizarBotaoLimpar(inputId, clearBtnId);
+              lista.classList.remove('ativo');
+              aplicarFiltros();
+            };
+            lista.appendChild(div);
+          });
+        }
+
+        lista.classList.add('ativo');
+      };
+
+      input.onfocus = abrirSugestoes;
+      input.oninput = () => {
+        atualizarBotaoLimpar(inputId, clearBtnId);
+        abrirSugestoes();
+        aplicarFiltros();
+      };
+    }
+
+    function atualizarKPIs(lista) {
+      const qtd = lista.length;
+      document.getElementById('kpiTotalRotas').textContent = qtd;
+      document.getElementById('kpiSubRotas').textContent =
+        qtd === todasRotas.length
+          ? 'Base completa ativa'
+          : `Filtrado de ${todasRotas.length} rotas`;
+
+      if (!qtd) {
+        document.getElementById('kpiReceitaMedia').textContent = 'R$ 0,00';
+        document.getElementById('kpiCustoMedia').textContent = 'R$ 0,00';
+        document.getElementById('kpiMargemMedia').textContent = '0,0%';
+        document.getElementById('kpiMargemValorMedia').textContent = 'R$ 0,00 por rota';
+        return;
+      }
+
+      const somaReceita = lista.reduce((acc, r) => acc + Number(r.receita || 0), 0);
+      const somaCusto = lista.reduce((acc, r) => acc + Number(r.custo || 0), 0);
+      const somaMargemValor = lista.reduce((acc, r) => acc + Number(r.margemValor || 0), 0);
+      const somaMargemPerc = lista.reduce((acc, r) => acc + Number(r.margemPercent || 0), 0);
+
+      document.getElementById('kpiReceitaMedia').textContent = formatarBRL(somaReceita / qtd);
+      document.getElementById('kpiCustoMedia').textContent = formatarBRL(somaCusto / qtd);
+      document.getElementById('kpiMargemMedia').textContent = `${(somaMargemPerc / qtd).toFixed(1)}%`;
+      document.getElementById('kpiMargemValorMedia').textContent = `${formatarBRL(somaMargemValor / qtd)} por rota`;
+    }
+
+    function aplicarFiltros() {
+      const fOrigem = normalizar(document.getElementById('inputOrigem').value);
+      const fDestino = normalizar(document.getElementById('inputDestino').value);
+      const fPerfil = document.getElementById('selectPerfil').value;
+      const fCarga = document.getElementById('selectCarga').value;
+
+      const filtradas = todasRotas.filter(r => {
+        const matchOrigem =
+          !fOrigem ||
+          normalizar(r.origem).includes(fOrigem) ||
+          normalizar(r.rotaCompra).includes(fOrigem);
+
+        const matchDestino =
+          !fDestino ||
+          normalizar(r.destino).includes(fDestino) ||
+          normalizar(r.rotaCompra).includes(fDestino);
+
+        const matchPerfil = !fPerfil || r.perfilVenda === fPerfil;
+        const matchCarga = !fCarga || r.tipoCarga === fCarga;
+
+        return matchOrigem && matchDestino && matchPerfil && matchCarga;
+      });
+
+      document.getElementById('resumoFiltro').innerHTML =
+        `Exibindo <strong>${filtradas.length}</strong> de <strong>${todasRotas.length}</strong> rotas ativas`;
+
+      atualizarKPIs(filtradas);
+      renderizarTabela(filtradas);
+    }
+
+    function limparFiltros() {
+      document.getElementById('inputOrigem').value = '';
+      document.getElementById('inputDestino').value = '';
+      document.getElementById('selectPerfil').value = '';
+      document.getElementById('selectCarga').value = '';
+      atualizarBotaoLimpar('inputOrigem', 'clearOrigem');
+      atualizarBotaoLimpar('inputDestino', 'clearDestino');
+      aplicarFiltros();
+    }
+
+    function copiarCodigoRota(codigo, btnEl) {
+      if (!codigo) return;
+      navigator.clipboard?.writeText(codigo).then(() => {
+        const original = btnEl.textContent;
+        btnEl.textContent = 'Copiado';
+        btnEl.classList.add('copiado');
+        setTimeout(() => {
+          btnEl.textContent = original;
+          btnEl.classList.remove('copiado');
+        }, 1400);
+      });
+    }
+
+    function renderizarTabela(lista) {
+      const tbody = document.getElementById('corpoTabela');
+      if (!lista.length) {
+        tbody.innerHTML = `<tr><td colspan="8" class="empty-state">Nenhuma rota encontrada com os filtros selecionados.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = lista.map(r => {
+        let classeMargem = 'margem-alta';
+        if (r.margemPercent < 10) classeMargem = 'margem-baixa';
+        else if (r.margemPercent < 18) classeMargem = 'margem-media';
+
+        const codigoRotaHtml = r.rotaCompra
+          ? `
+            <div class="rota-badge-group">
+              <span class="rota-codigo">${r.rotaCompra}</span>
+              <button type="button" class="btn-copiar" onclick="copiarCodigoRota('${r.rotaCompra.replace(/'/g, "\\'")}', this)" title="Copiar código da rota">Copiar</button>
+            </div>
+          `
+          : `<span class="rota-vazia">Sem rota</span>`;
+
+        return `
+          <tr>
+            <td class="rota-local">${r.origem}</td>
+            <td class="rota-local">${r.destino}</td>
+            <td>${codigoRotaHtml}</td>
+            <td>${r.perfilVenda || '-'}</td>
+            <td><span class="tag-carga">${r.tipoCarga || '-'}</span></td>
+            <td class="num-col valor">${formatarBRL(r.receita)}</td>
+            <td class="num-col valor">${formatarBRL(r.custo)}</td>
+            <td class="num-col">
+              <span class="margem-pill ${classeMargem}">
+                ${formatarBRL(r.margemValor)} (${Number(r.margemPercent || 0).toFixed(1)}%)
+              </span>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('selectPerfil').addEventListener('change', aplicarFiltros);
+    document.getElementById('selectCarga').addEventListener('change', aplicarFiltros);
+    carregarRotas();
+  </script>
+</body>
+</html>
