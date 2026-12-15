@@ -3,38 +3,40 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Consulta de Frete — Lotação & Transferência</title>
+  <title>Pandurata Logística — Consulta de Frete (Lotação & Transferência)</title>
   <style>
     :root {
-      /* Paleta clara inspirada na identidade Bauducco */
-      --bg: #fdfaf5;
-      --bg-grad: radial-gradient(circle at 10% 0%, rgba(213, 30, 38, 0.06), transparent 42%),
-                 radial-gradient(circle at 90% 6%, rgba(242, 183, 5, 0.12), transparent 40%),
-                 #fdfaf5;
+      --bg: #f6faf7;
+      --bg-grad: radial-gradient(circle at 8% 0%, rgba(15, 118, 66, 0.08), transparent 42%),
+                 radial-gradient(circle at 92% 6%, rgba(22, 163, 74, 0.09), transparent 40%),
+                 #f6faf7;
       --surface: #ffffff;
-      --surface-elevated: #f8f5ef;
-      --surface-hover: #fff4e5;
-      --input-bg: #fffdf9;
-      --border: #e6dfd3;
-      --border-strong: #d51e26;
-      --text: #1e242b;
-      --text-secondary: #475569;
-      --muted: #64748b;
-      --accent: #d51e26;
-      --accent-hover: #b8151d;
-      --accent-soft: rgba(213, 30, 38, 0.09);
+      --surface-elevated: #f1f7f3;
+      --surface-hover: #e7f4ec;
+      --input-bg: #ffffff;
+      --border: #d7e5dc;
+      --border-strong: #15803d;
+      --text: #132219;
+      --text-secondary: #3b5244;
+      --muted: #64786c;
+      --pandurata-green: #146c3b;
+      --pandurata-green-dark: #0e522c;
+      --pandurata-green-light: #1e8e4f;
+      --accent: #146c3b;
+      --accent-hover: #0e522c;
+      --accent-soft: rgba(20, 108, 59, 0.10);
       --gold-soft: rgba(242, 183, 5, 0.18);
-      --navy: #1d3557;
-      --navy-soft: rgba(29, 53, 87, 0.08);
+      --navy: #146c3b;
+      --navy-soft: rgba(20, 108, 59, 0.09);
       --green: #15803d;
-      --green-soft: rgba(21, 128, 61, 0.11);
+      --green-soft: rgba(21, 128, 61, 0.12);
       --yellow: #b45309;
       --yellow-soft: rgba(180, 83, 9, 0.12);
       --red: #b91c1c;
       --red-soft: rgba(185, 28, 28, 0.11);
-      --shadow: 0 8px 24px rgba(30, 36, 43, 0.05);
-      --shadow-dropdown: 0 14px 32px rgba(30, 36, 43, 0.14);
-      --radius-lg: 14px;
+      --shadow: 0 6px 20px rgba(19, 34, 25, 0.05);
+      --shadow-dropdown: 0 14px 32px rgba(19, 34, 25, 0.14);
+      --radius-lg: 12px;
       --radius-md: 10px;
       --radius-sm: 7px;
     }
@@ -46,17 +48,18 @@
       font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
     }
 
-    body {
+    html, body {
+      width: 100%;
+      min-height: 100vh;
       background: var(--bg-grad);
       color: var(--text);
-      min-height: 100vh;
-      padding: 28px 20px 44px;
       line-height: 1.45;
     }
 
-    .container {
-      max-width: 1320px;
-      margin: 0 auto;
+    .page-wrapper {
+      width: 100%;
+      max-width: 100%;
+      padding: 20px 24px 36px;
     }
 
     /* Topbar */
@@ -66,15 +69,64 @@
       align-items: center;
       gap: 16px;
       flex-wrap: wrap;
-      margin-bottom: 22px;
-      padding-bottom: 16px;
-      border-bottom: 2px solid var(--gold-soft);
+      margin-bottom: 18px;
+      padding: 14px 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--pandurata-green);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+    }
+
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .logo-pandurata {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 12px 6px 8px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--pandurata-green) 0%, var(--pandurata-green-light) 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(20, 108, 59, 0.22);
+    }
+
+    .logo-pandurata svg {
+      width: 30px;
+      height: 30px;
+      flex-shrink: 0;
+    }
+
+    .logo-brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.05;
+    }
+
+    .logo-brand-name {
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .logo-brand-sub {
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      opacity: 0.92;
+      margin-top: 2px;
     }
 
     .brand-group {
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 2px;
     }
 
     .brand-eyebrow {
@@ -82,14 +134,14 @@
       font-weight: 700;
       letter-spacing: 0.08em;
       text-transform: uppercase;
-      color: var(--accent);
+      color: var(--pandurata-green);
     }
 
     .brand-title {
-      font-size: 1.5rem;
+      font-size: 1.35rem;
       font-weight: 700;
       letter-spacing: -0.02em;
-      color: var(--navy);
+      color: var(--text);
     }
 
     .topbar-meta {
@@ -105,11 +157,10 @@
       gap: 8px;
       font-size: 0.8rem;
       color: var(--text-secondary);
-      background: var(--surface);
+      background: var(--surface-elevated);
       padding: 7px 14px;
       border-radius: 999px;
       border: 1px solid var(--border);
-      box-shadow: var(--shadow);
     }
 
     .status-dot {
@@ -135,21 +186,21 @@
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 14px;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
 
     .kpi-card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-top: 3px solid var(--accent);
+      border-top: 3px solid var(--pandurata-green);
       border-radius: var(--radius-md);
       padding: 14px 16px;
       box-shadow: var(--shadow);
     }
 
-    .kpi-card:nth-child(2) { border-top-color: var(--navy); }
+    .kpi-card:nth-child(2) { border-top-color: #1e8e4f; }
     .kpi-card:nth-child(3) { border-top-color: #d97706; }
-    .kpi-card:nth-child(4) { border-top-color: #15803d; }
+    .kpi-card:nth-child(4) { border-top-color: #0e522c; }
 
     .kpi-label {
       font-size: 0.74rem;
@@ -179,7 +230,7 @@
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
       padding: 18px 20px;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
       box-shadow: var(--shadow);
     }
 
@@ -230,11 +281,11 @@
     .campo input:focus,
     .campo select:focus {
       border-color: var(--border-strong);
-      box-shadow: 0 0 0 3px rgba(213, 30, 38, 0.12);
+      box-shadow: 0 0 0 3px rgba(20, 108, 59, 0.14);
     }
 
     .campo input::placeholder {
-      color: #94a3b8;
+      color: #8ea396;
     }
 
     .btn-clear-input {
@@ -255,7 +306,7 @@
 
     .btn-clear-input.visivel { display: inline-flex; }
     .btn-clear-input:hover {
-      color: var(--accent);
+      color: var(--pandurata-green);
       background: var(--accent-soft);
     }
 
@@ -285,8 +336,8 @@
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.05em;
-      color: var(--navy);
-      background: #fff4d6;
+      color: var(--pandurata-green);
+      background: #e4f3ea;
       border-bottom: 1px solid var(--border);
     }
 
@@ -298,7 +349,7 @@
       justify-content: space-between;
       align-items: center;
       gap: 10px;
-      border-bottom: 1px solid rgba(230, 223, 211, 0.65);
+      border-bottom: 1px solid rgba(215, 229, 220, 0.65);
       transition: background 0.12s ease;
     }
 
@@ -314,8 +365,8 @@
     .sugestao-tag {
       font-size: 0.72rem;
       font-weight: 700;
-      color: var(--navy);
-      background: var(--gold-soft);
+      color: var(--pandurata-green);
+      background: var(--accent-soft);
       padding: 2px 7px;
       border-radius: 5px;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -383,17 +434,17 @@
 
     .btn:hover {
       background: var(--surface-hover);
-      border-color: #d4cbb9;
+      border-color: #b7d2c1;
     }
 
     .btn-primary {
-      background: var(--accent);
+      background: var(--pandurata-green);
       color: #ffffff;
       border-color: transparent;
     }
 
     .btn-primary:hover {
-      background: var(--accent-hover);
+      background: var(--pandurata-green-dark);
       border-color: transparent;
     }
 
@@ -404,11 +455,13 @@
       border-radius: var(--radius-lg);
       overflow: hidden;
       box-shadow: var(--shadow);
+      width: 100%;
     }
 
     .tabela-scroll {
       overflow-x: auto;
-      max-height: 68vh;
+      max-height: 70vh;
+      width: 100%;
     }
 
     table {
@@ -421,8 +474,8 @@
       position: sticky;
       top: 0;
       z-index: 10;
-      background: #f6f1e7;
-      color: var(--navy);
+      background: #e6f2ea;
+      color: var(--pandurata-green);
       font-size: 0.73rem;
       font-weight: 700;
       text-transform: uppercase;
@@ -434,7 +487,7 @@
 
     tbody td {
       padding: 13px 15px;
-      border-bottom: 1px solid rgba(230, 223, 211, 0.65);
+      border-bottom: 1px solid rgba(215, 229, 220, 0.65);
       font-size: 0.88rem;
       color: var(--text-secondary);
       vertical-align: middle;
@@ -459,8 +512,8 @@
       padding: 4px 9px;
       border-radius: 6px;
       background: var(--navy-soft);
-      border: 1px solid rgba(29, 53, 87, 0.22);
-      color: var(--navy);
+      border: 1px solid rgba(20, 108, 59, 0.25);
+      color: var(--pandurata-green);
       font-weight: 700;
       font-size: 0.82rem;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -481,7 +534,7 @@
     }
 
     .btn-copiar:hover {
-      color: var(--accent);
+      color: var(--pandurata-green);
       border-color: var(--border-strong);
       background: var(--accent-soft);
     }
@@ -566,8 +619,8 @@
     }
 
     @media (max-width: 640px) {
-      body { padding: 16px 12px 32px; }
-      .brand-title { font-size: 1.25rem; }
+      .page-wrapper { padding: 14px 12px 32px; }
+      .brand-title { font-size: 1.15rem; }
       .kpis-grid,
       .filtros-grid {
         grid-template-columns: 1fr;
@@ -583,12 +636,27 @@
   </style>
 </head>
 <body>
-  <div class="container">
+  <div class="page-wrapper">
     <header class="topbar">
-      <div class="brand-group">
-        <span class="brand-eyebrow">Operação Bauducco • Fretes Fechados</span>
-        <h1 class="brand-title">Consulta de Frete — Lotação & Transferência</h1>
+      <div class="brand-lockup">
+        <div class="logo-pandurata" aria-label="Pandurata Logística">
+          <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect x="2" y="2" width="32" height="32" rx="8" fill="rgba(255,255,255,0.16)" stroke="rgba(255,255,255,0.45)" stroke-width="1.5"/>
+            <path d="M9 19.5H20.5V12.5H9V19.5ZM20.5 14.5H25.5L28 17.5V19.5H20.5V14.5Z" fill="#FFFFFF"/>
+            <circle cx="13" cy="22.5" r="2.5" fill="#FFFFFF"/>
+            <circle cx="24" cy="22.5" r="2.5" fill="#FFFFFF"/>
+          </svg>
+          <span class="logo-brand-text">
+            <span class="logo-brand-name">Pandurata</span>
+            <span class="logo-brand-sub">Logística</span>
+          </span>
+        </div>
+        <div class="brand-group">
+          <span class="brand-eyebrow">Fretes Fechados • Tabela de Venda</span>
+          <h1 class="brand-title">Consulta de Frete — Lotação &amp; Transferência</h1>
+        </div>
       </div>
+
       <div class="topbar-meta">
         <span id="statusCarga" class="badge-status">
           <span id="statusDot" class="status-dot loading"></span>
@@ -606,12 +674,12 @@
       <div class="kpi-card">
         <div class="kpi-label">Receita Média</div>
         <div id="kpiReceitaMedia" class="kpi-value">R$ 0,00</div>
-        <div class="kpi-sub">Frete venda por rota filtrada</div>
+        <div class="kpi-sub">Receita frete venda por rota filtrada</div>
       </div>
       <div class="kpi-card">
         <div class="kpi-label">Custo Médio</div>
         <div id="kpiCustoMedia" class="kpi-value">R$ 0,00</div>
-        <div class="kpi-sub">Compra atual por rota filtrada</div>
+        <div class="kpi-sub">Custo considerado / atual por rota</div>
       </div>
       <div class="kpi-card">
         <div class="kpi-label">Margem Média</div>
@@ -623,9 +691,9 @@
     <section class="filtros-card" aria-label="Filtros de consulta">
       <div class="filtros-grid">
         <div class="campo">
-          <label for="inputOrigem">Origem (região, código ou rota)</label>
+          <label for="inputOrigem">Origem (código, descrição ou rota)</label>
           <div class="input-wrap">
-            <input type="text" id="inputOrigem" placeholder="Ex: 1041, PIMENTAS, G1110..." autocomplete="off" />
+            <input type="text" id="inputOrigem" placeholder="Ex: 1043, EXTREMA, MG2439..." autocomplete="off" />
             <button type="button" id="clearOrigem" class="btn-clear-input" title="Limpar origem" aria-label="Limpar origem">×</button>
           </div>
           <div id="listaOrigem" class="sugestoes-lista"></div>
@@ -634,7 +702,7 @@
         <div class="campo">
           <label for="inputDestino">Destino (região, código ou rota)</label>
           <div class="input-wrap">
-            <input type="text" id="inputDestino" placeholder="Ex: SANTOS, CAMPINAS, G1311..." autocomplete="off" />
+            <input type="text" id="inputDestino" placeholder="Ex: 710, GUARULHOS, CURITIBA..." autocomplete="off" />
             <button type="button" id="clearDestino" class="btn-clear-input" title="Limpar destino" aria-label="Limpar destino">×</button>
           </div>
           <div id="listaDestino" class="sugestoes-lista"></div>
@@ -672,16 +740,17 @@
             <tr>
               <th>Origem</th>
               <th>Destino</th>
-              <th>Rota Sugerida</th>
+              <th>Rota Compra</th>
               <th>Perfil Venda</th>
               <th>Tipo de Carga</th>
-              <th class="num-col">Receita Venda</th>
-              <th class="num-col">Custo Compra</th>
+              <th>Status</th>
+              <th class="num-col">Receita Frete Venda</th>
+              <th class="num-col">Custo Considerado</th>
               <th class="num-col">Margem (R$ / %)</th>
             </tr>
           </thead>
           <tbody id="corpoTabela">
-            <tr><td colspan="8" class="empty-state">Aguardando dados da planilha...</td></tr>
+            <tr><td colspan="9" class="empty-state">Aguardando dados da planilha...</td></tr>
           </tbody>
         </table>
       </div>
@@ -689,7 +758,7 @@
   </div>
 
   <script>
-    const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbzmbeyMIhDRCQgh7nIisG2CvZz3cKi9pVk53x7mqT3sCU-3JkU2BpHTksUDBL_lkCA1/exec';
+    const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbz_WM9SkH2dz75MkjsfjuW_WINy6tcIc5RDqfk0WsEkC6t6pkjXrfiS34RgJUUEwKl5/exec';
 
     let todasRotas = [];
     let autocompleteInicializado = false;
@@ -751,7 +820,7 @@
       } catch (err) {
         console.error('Erro ao carregar rotas:', err);
         atualizarStatus('error', 'Falha ao carregar dados');
-        tbody.innerHTML = `<tr><td colspan="8" class="empty-state">Erro: ${err.message}</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="9" class="empty-state">Erro: ${err.message}</td></tr>`;
       }
     }
 
@@ -952,12 +1021,14 @@
         const matchOrigem =
           !fOrigem ||
           normalizar(r.origem).includes(fOrigem) ||
-          normalizar(r.rotaCompra).includes(fOrigem);
+          normalizar(r.rotaCompra).includes(fOrigem) ||
+          normalizar(r.prefixoOrigem).includes(fOrigem);
 
         const matchDestino =
           !fDestino ||
           normalizar(r.destino).includes(fDestino) ||
-          normalizar(r.rotaCompra).includes(fDestino);
+          normalizar(r.rotaCompra).includes(fDestino) ||
+          normalizar(r.pracaRotaSugerida).includes(fDestino);
 
         const matchPerfil = !fPerfil || r.perfilVenda === fPerfil;
         const matchCarga = !fCarga || r.tipoCarga === fCarga;
@@ -998,7 +1069,7 @@
     function renderizarTabela(lista) {
       const tbody = document.getElementById('corpoTabela');
       if (!lista.length) {
-        tbody.innerHTML = `<tr><td colspan="8" class="empty-state">Nenhuma rota encontrada com os filtros selecionados.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="9" class="empty-state">Nenhuma rota encontrada com os filtros selecionados.</td></tr>`;
         return;
       }
 
@@ -1023,6 +1094,7 @@
             <td>${codigoRotaHtml}</td>
             <td>${r.perfilVenda || '-'}</td>
             <td><span class="tag-carga">${r.tipoCarga || '-'}</span></td>
+            <td>${r.status || '-'}</td>
             <td class="num-col valor">${formatarBRL(r.receita)}</td>
             <td class="num-col valor">${formatarBRL(r.custo)}</td>
             <td class="num-col">
